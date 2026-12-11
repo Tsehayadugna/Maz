@@ -9,7 +9,7 @@ services:
     name: mazezha-backend
     runtime: node
     rootDir: backend
-    buildCommand: npm ci && npx prisma generate && npm run build
+    buildCommand: npm install --include=dev && npx prisma generate && npm run build
     startCommand: npx prisma db push && node dist/server.js
     envVars:
       - key: NODE_ENV
