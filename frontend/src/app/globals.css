@@ -1,0 +1,58 @@
+@import "../styles/tokens.css";
+@import "../styles/components.css";
+@import "../styles/styles.css";
+
+.home-hero {
+  background-image:
+    linear-gradient(90deg, rgba(255, 255, 255, .92), rgba(255, 255, 255, .72)),
+    url("https://s3.amazonaws.com/shecodesio-production/studio_messages/images/000/002/141/original/Screenshot_2026-12-06_130000.png?1796561646");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.home-hero .hero-layout {
+  grid-template-columns: 1fr;
+}
+
+.home-hero .hero-copy {
+  max-width: 700px;
+}
+
+.home-hero .hero-visual,
+.top-strip__inner > span {
+  display: none;
+}
+
+.auth-wrap:not(.auth-wrap--form) > .eyebrow {
+  display: flex;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+@media (max-width: 700px) {
+  .home-hero {
+    background-position: 58% center;
+  }
+}
+
+.status-pill--pending {
+  background: #fff5e6;
+  color: #9c5700;
+}
+
+.status-pill--verified,
+.status-pill--available,
+.status-pill--active,
+.status-pill--completed {
+  background: rgba(31, 157, 107, 0.14);
+  color: #166f4b;
+}
+
+.status-pill--unavailable,
+.status-pill--suspended,
+.status-pill--deactivated,
+.status-pill--rejected {
+  background: #fff0ef;
+  color: #9b2630;
+}

@@ -1,0 +1,290 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl= env("DIRECT_URL")
+}
+
+enum UserRole {
+  HOSPITAL
+  DOCTOR
+  PHARMACY
+  PATIENT
+  ADMIN
+}
+
+enum AccountStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum PrescriptionStatus {
+  PENDING
+  VERIFIED
+  AVAILABLE
+  UNAVAILABLE
+  COMPLETED
+}
+
+enum DocumentCategory {
+  VERIFICATION_DOC
+  PRESCRIPTION_FILE
+}
+
+enum NotificationChannel {
+  IN_APP
+  WHATSAPP
+}
+
+enum NotificationDeliveryStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  FAILED
+  READ
+}
+
+model User {
+  id                        String        @id @default(cuid())
+  role                      UserRole
+  name                      String
+  email                     String?       @unique
+  phone                     String        @unique
+  passwordHash              String
+  emailVerified             Boolean       @default(false)
+  emailVerifiedAt           DateTime?
+  accountStatus             AccountStatus @default(PENDING)
+  whatsappNumber            String?
+  whatsappOptIn             Boolean       @default(false)
+  notifyPrescriptionUpdates Boolean       @default(true)
+  notifyAvailability        Boolean       @default(true)
+  notifyPickupReminders     Boolean       @default(false)
+  notifyAnnouncements       Boolean       @default(false)
+  createdAt                 DateTime      @default(now())
+  updatedAt                 DateTime      @updatedAt
+
+  hospitalProfile   HospitalProfile?
+  doctorProfile     DoctorProfile?
+  pharmacyProfile   PharmacyProfile?
+  patientProfile    PatientProfile?
+  uploadedDocuments       UploadedDocument[]
+  notifications           Notification[]
+  emailVerificationTokens EmailVerificationToken[]
+
+  @@index([role, accountStatus])
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model HospitalProfile {
+  id                 String             @id @default(cuid())
+  userId             String             @unique
+  name               String
+  licenseNumber      String             @unique
+  address            String
+  city               String
+  contactName        String
+  phone              String
+  email              String
+  verificationStatus VerificationStatus @default(PENDING)
+  verifiedAt         DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  doctors       DoctorProfile[]
+  patients      PatientProfile[]
+  prescriptions Prescription[]
+}
+
+model DoctorProfile {
+  id                 String             @id @default(cuid())
+  userId             String             @unique
+  hospitalId         String?
+  licenseNumber      String             @unique
+  specialty          String             @default("General Practice")
+  verificationStatus VerificationStatus @default(PENDING)
+  isAuthorized       Boolean            @default(false)
+  verifiedAt         DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hospital      HospitalProfile? @relation(fields: [hospitalId], references: [id], onDelete: SetNull)
+  prescriptions Prescription[]
+
+  @@index([hospitalId])
+}
+
+model PharmacyProfile {
+  id                 String             @id @default(cuid())
+  userId             String             @unique
+  name               String
+  licenseNumber      String             @unique
+  address            String
+  city               String
+  latitude           Float?
+  longitude          Float?
+  contactName        String
+  phone              String
+  email              String
+  verificationStatus VerificationStatus @default(PENDING)
+  verifiedAt         DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  inventory      MedicineInventory[]
+  sharedRequests PrescriptionShare[]
+
+  @@index([city, verificationStatus])
+}
+
+model PatientProfile {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  hospitalId       String?
+  address          String?
+  city             String?
+  dateOfBirth      String?
+  emergencyContact String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hospital       HospitalProfile?    @relation(fields: [hospitalId], references: [id], onDelete: SetNull)
+  prescriptions  Prescription[]
+  sharedRequests PrescriptionShare[]
+}
+
+model MedicineInventory {
+  id           String   @id @default(cuid())
+  pharmacyId   String
+  medicineName String
+  genericName  String?
+  dosageForm   String   @default("Tablets")
+  strength     String
+  quantity     Int      @default(0)
+  price        Float    @default(0)
+  currency     String   @default("ETB")
+  isAvailable  Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  pharmacy PharmacyProfile @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+
+  @@index([pharmacyId, medicineName])
+  @@index([medicineName, isAvailable])
+}
+
+model Prescription {
+  id               String             @id @default(cuid())
+  prescriptionCode String             @unique
+  doctorId         String
+  hospitalId       String?
+  patientId        String
+  diagnosis        String?
+  notes            String?
+  status           PrescriptionStatus @default(PENDING)
+  attachmentId     String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  doctor     DoctorProfile       @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  hospital   HospitalProfile?    @relation(fields: [hospitalId], references: [id], onDelete: SetNull)
+  patient    PatientProfile      @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  attachment UploadedDocument?   @relation(fields: [attachmentId], references: [id], onDelete: SetNull)
+  items      PrescriptionItem[]
+  shares     PrescriptionShare[]
+
+  @@index([doctorId])
+  @@index([patientId])
+  @@index([hospitalId])
+}
+
+model PrescriptionItem {
+  id                 String @id @default(cuid())
+  prescriptionId     String
+  medicineName       String
+  strength           String
+  dosageInstructions String
+  durationDays       Int    @default(7)
+  quantity           Int    @default(1)
+
+  prescription Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+}
+
+model PrescriptionShare {
+  id               String             @id @default(cuid())
+  prescriptionId   String
+  patientId        String
+  pharmacyId       String
+  status           PrescriptionStatus @default(PENDING)
+  pharmacyResponse String?
+  verifiedAt       DateTime?
+  respondedAt      DateTime?
+  completedAt      DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  prescription Prescription    @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  patient      PatientProfile  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  pharmacy     PharmacyProfile @relation(fields: [pharmacyId], references: [id], onDelete: Cascade)
+
+  @@unique([prescriptionId, pharmacyId])
+  @@index([pharmacyId, status])
+  @@index([patientId, status])
+}
+
+model UploadedDocument {
+  id           String           @id @default(cuid())
+  ownerUserId  String
+  category     DocumentCategory
+  originalName String
+  storedName   String           @unique
+  mimeType     String
+  sizeBytes    Int
+  storagePath  String
+  createdAt    DateTime         @default(now())
+
+  owner         User           @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  prescriptions Prescription[]
+}
+
+model Notification {
+  id        String                     @id @default(cuid())
+  userId    String
+  channel   NotificationChannel        @default(IN_APP)
+  title     String
+  message   String
+  status    NotificationDeliveryStatus @default(SENT)
+  externalId String?
+  metadata  Json?
+  createdAt DateTime                   @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}

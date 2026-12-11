@@ -1,0 +1,86 @@
+/*
+ * Crop Handle: design tokens
+ * Crisp, centered product pages on a cool white wash. Headlines are heavy and tightly tracked,
+ * with one payoff word in cobalt. The signature is the crop selection: dashed frames with
+ * square corner handles and little mono size tags, drawn around product shots, prices and
+ * photos, plus glassy floating action chips ("Copy", "Save") that hover over the work.
+ * A dark pill eyebrow sits above every hero. It feels precise, quick and trustworthy.
+ *
+ * Fonts (all free on Google Fonts):
+ *   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+ */
+:root {
+  /* Surfaces */
+  --ch-white: #ffffff;
+  --ch-wash: #f5f8fd;          /* page background, quiet sections */
+  --ch-mist: #e9f0fc;          /* the soft blue glow behind heroes, icon tiles */
+  --ch-line: #e2e7f0;          /* every border and divider */
+  --ch-line-strong: #cdd5e3;
+  --ch-deep: #0e1424;          /* eyebrow pill, footer, the one dark band */
+  --ch-deep-2: #1b2338;
+
+  /* Text */
+  --ch-ink: #11151f;           /* headlines and body */
+  --ch-slate: #4b5468;         /* leads, secondary text */
+  --ch-soft: #8790a3;          /* captions, labels */
+
+  /* Accent */
+  --ch-cobalt: #1d5bf0;        /* buttons, links, the payoff word, crop frames */
+  --ch-cobalt-dark: #1446c4;
+  --ch-cobalt-tint: #dce7fe;
+  --ch-tangerine: #ff7a3d;     /* crop handles on dark surfaces, "new" dots only */
+  --ch-leaf: #1f9d6b;          /* success, "saved" badges */
+  --ch-rose: #e0425b;          /* form errors */
+
+  /* Glass for floating chips */
+  --ch-glass: rgba(255, 255, 255, 0.72);
+  --ch-glass-dark: rgba(20, 26, 44, 0.62);
+  --ch-blur: 14px;
+
+  /* Glow */
+  --ch-glow: radial-gradient(60% 55% at 50% 30%, var(--ch-mist) 0%, rgba(233, 240, 252, 0) 70%);
+
+  /* Fonts */
+  --ch-font-head: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
+  --ch-font-body: Figtree, "Helvetica Neue", Arial, sans-serif;
+  --ch-font-mono: "IBM Plex Mono", Menlo, monospace;
+
+  /* Type scale */
+  --ch-text-hero: clamp(40px, 5.6vw, 76px);
+  --ch-text-h2: clamp(30px, 3.6vw, 48px);
+  --ch-text-h3: 20px;
+  --ch-text-lead: 19px;
+  --ch-text-body: 16px;
+  --ch-text-small: 14px;
+  --ch-text-micro: 11px;
+  --ch-track-hero: -0.038em;
+  --ch-track-h2: -0.03em;
+
+  /* Shape */
+  --ch-radius-sm: 6px;         /* badges, size tags */
+  --ch-radius: 10px;           /* buttons, inputs */
+  --ch-radius-md: 16px;        /* cards, plans */
+  --ch-radius-lg: 22px;        /* product shots, panels */
+  --ch-radius-pill: 999px;     /* eyebrow, floating chips */
+  --ch-handle: 9px;            /* crop handle square */
+  --ch-dash: 1.5px dashed var(--ch-cobalt);
+
+  /* Shadows */
+  --ch-shadow-sm: 0 1px 2px rgba(17, 21, 31, 0.06), 0 1px 1px rgba(17, 21, 31, 0.04);
+  --ch-shadow: 0 2px 4px rgba(17, 21, 31, 0.04), 0 10px 28px -8px rgba(17, 21, 31, 0.12);
+  --ch-shadow-lg: 0 4px 10px rgba(17, 21, 31, 0.05), 0 30px 60px -20px rgba(20, 40, 90, 0.28);
+  --ch-shadow-btn: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 6px 16px -6px rgba(29, 91, 240, 0.7);
+
+  /* Space */
+  --ch-space-1: 4px;
+  --ch-space-2: 8px;
+  --ch-space-3: 12px;
+  --ch-space-4: 16px;
+  --ch-space-5: 24px;
+  --ch-space-6: 32px;
+  --ch-space-7: 48px;
+  --ch-space-8: 72px;
+  --ch-space-9: 112px;
+  --ch-container: 1200px;
+  --ch-narrow: 720px;
+}
